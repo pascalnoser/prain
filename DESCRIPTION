@@ -1,7 +1,7 @@
 Package: prain
 Type: Package
 Title: Parallel Rhythmicity Analysis Incorporating Non-parametric Methods (pRAIN)
-Version: 1.0.0
+Version: 1.0.1
 Date: 2026-06-15
 Authors@R: c(
     person("Paul F.", "Thaben", role = "aut",

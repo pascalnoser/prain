@@ -7,7 +7,7 @@ circadian and other periodic time-series data.
 
 The original RAIN implements a non-parametric umbrella-alternatives test
 (Mack & Wolfe, 1981) extended for cyclic data. pRAIN adds a single new
-parameter — `num.cores` — that parallelises the two most expensive internal
+parameter (`num.cores`) — that parallelises the two most expensive internal
 steps without changing any outputs.
 
 ---
@@ -41,7 +41,7 @@ greater than 1 activates parallel execution across two independent layers:
 | macOS / Linux | `parallel::mclapply` (fork-based) | `parallel::mclapply` |
 | Windows | sequential | `parallel::makeCluster` + `parLapply` |
 
-The `parallel` package ships with base R — no additional dependencies are
+The `parallel` package ships with base R meaning no additional dependencies are
 introduced.
 
 ### Observed speedup
@@ -64,8 +64,8 @@ when the sampling duration is not a multiple of the period.
 ## Installation
 
 ```r
-# install.packages("devtools")
-devtools::install_github("pascalnoser/prain")
+# install.packages("pak")
+pak::pak("pascalnoser/prain")
 ```
 
 You will also need the Bioconductor dependencies:
