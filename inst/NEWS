@@ -1,0 +1,32 @@
+pRAIN 1.0.0 (2026-06-15)
+========================
+
+Fork of the original RAIN package (Bioconductor, version 1.46.0) with
+parallelisation support.
+
+New features:
+  * rain() gains a num.cores parameter (default 1L, sequential).
+    Values > 1 activate parallel execution in two layers:
+    - Harding exact null-distribution precomputation: unique configurations
+      are identified upfront; their distributions are computed simultaneously
+      via mclapply (macOS/Linux) or sequentially (Windows).
+    - Per-series evaluation loop: each time series is scored independently
+      in parallel via mclapply (macOS/Linux) or parLapply / makeCluster
+      (Windows).
+    Outputs are numerically identical to the sequential version.
+  * DESCRIPTION: gmp and multtest moved from Depends to Imports (better
+    practice; does not affect package functionality).
+  * DESCRIPTION: removed Bioconductor-specific metadata fields.
+  * R/p.est.R: removed bare library("gmp") call from package source file.
+  * inst/CITATION: updated from deprecated citEntry() to bibentry() syntax.
+
+--------------------------------------------------------------------------------
+
+RAIN (original, up to version 1.46.0)
+======================================
+
+Non parametric detection of oscillating behavior.
+The usage of an extended umbrella-algorithm allows to detect rhythmicity in
+limited (10-100 time points) time series of genome wide scale. Due to
+flexible assumptions the algorithm detect symmetric (sinusoidal) and asymmetric
+(saw tooth) wave forms equally well.

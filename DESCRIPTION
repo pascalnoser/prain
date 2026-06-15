@@ -1,0 +1,26 @@
+Package: prain
+Type: Package
+Title: Parallel Rhythmicity Analysis Incorporating Non-parametric Methods (pRAIN)
+Version: 1.0.0
+Date: 2026-06-15
+Authors@R: c(
+    person("Paul F.", "Thaben", role = "aut",
+           email = "paul.thaben@charite.de"),
+    person("Pål O.", "Westermark", role = "aut"),
+    person("Pascal Noser", role = c("aut", "cre"),
+           email = "noser.pascal95@gmail.com",
+           comment = "Parallelisation fork"))
+Description: A parallel-enabled fork of the RAIN package (Thaben & Westermark,
+    2014). Detects rhythms in time series using non-parametric umbrella-
+    alternatives methods. Adds a num.cores parameter to rain() that parallelises
+    (1) the Harding exact null-distribution precomputation — the dominant
+    bottleneck for dense or irregular sampling — and (2) the per-series
+    evaluation loop, producing identical results to the original in substantially
+    less time on multi-core machines.
+License: GPL-2
+Depends: R (>= 3.5.0)
+Imports: gmp, multtest
+Suggests: lattice, parallel
+URL: https://github.com/pascalnoser/prain
+BugReports: https://github.com/pascalnoser/prain/issues
+Encoding: UTF-8

@@ -1,0 +1,21 @@
+# R project files
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+*.Rproj
+
+# macOS
+.DS_Store
+
+# Bioconductor / R CMD build artefacts — never commit these
+/build/
+/inst/doc/
+
+# Compiled objects (if C/Fortran code is ever added)
+src/*.o
+src/*.so
+src/*.dll
+
+# Posit Assistant conversation logs
+conversation-export.md

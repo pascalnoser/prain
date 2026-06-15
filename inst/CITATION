@@ -1,0 +1,21 @@
+citHeader("pRAIN is a parallelised fork of RAIN. Please cite the original RAIN paper:")
+
+bibentry(
+    bibtype  = "Article",
+    key      = "Thaben2014",
+    title    = "Detecting Rhythms in Time Series with RAIN",
+    author   = c(person("Paul F.", "Thaben"),
+                 person("Pål O.", "Westermark")),
+    journal  = "Journal of Biological Rhythms",
+    year     = 2014,
+    volume   = 29,
+    number   = 6,
+    pages    = "391--400",
+    doi      = "10.1177/0748730414553029",
+    textVersion = paste(
+        "Paul F. Thaben and Pål O. Westermark.",
+        "Detecting Rhythms in Time Series with RAIN.",
+        "Journal of Biological Rhythms, 29(6):391-400, 2014.",
+        "doi:10.1177/0748730414553029"
+    )
+)
