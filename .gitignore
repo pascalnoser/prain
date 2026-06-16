@@ -17,5 +17,8 @@ src/*.o
 src/*.so
 src/*.dll
 
+# Developer-only scripts (benchmarking, experiments, etc.)
+dev/
+
 # Posit Assistant conversation logs
 conversation-export.md

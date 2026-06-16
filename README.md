@@ -7,7 +7,7 @@ circadian and other periodic time-series data.
 
 The original RAIN implements a non-parametric umbrella-alternatives test
 (Mack & Wolfe, 1981) extended for cyclic data. pRAIN adds a single new
-parameter (`num.cores`) — that parallelises the two most expensive internal
+parameter (`num.cores`) that parallelises the two most expensive internal
 steps without changing any outputs.
 
 ---
@@ -29,7 +29,7 @@ greater than 1 activates parallel execution across two independent layers:
    upfront; their exact null distributions are then computed simultaneously
    rather than sequentially.
 
-2. **Per-series evaluation loop** — each time series (gene/protein) is
+2. **Per-series evaluation loop** — each time series (e.g. gene) is
    scored independently against the precomputed distributions and has its
    p-values adjusted. These are evaluated in parallel across all input
    columns.
@@ -46,14 +46,14 @@ introduced.
 
 ### Observed speedup
 
-Example: 24-hour period, 1-hour sampling interval, 3 replicates, 50 genes.
+Example: 48-hour time-series, 2-hour sampling interval, 5 replicates, 10000 genes.
 
 | `num.cores` | Time |
 |-------------|------|
-| 1 | ~35 s |
-| 2 | ~19 s |
-| 4 | ~13 s |
-| 8 | ~8 s |
+| 1 | ~403 s |
+| 2 | ~224 s |
+| 4 | ~136 s |
+| 8 | ~130 s |
 
 Speedup scales primarily with the number of unique null distributions that
 need to be computed, which grows with the number of replicates and (especially)
