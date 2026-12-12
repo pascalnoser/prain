@@ -14,9 +14,9 @@
 #' \describe{
 #'   \item{num.cores}{New parameter on \code{rain()}: integer number of CPU
 #'     cores to use. Default \code{1L} gives identical sequential behaviour.
-#'     Values > 1 activate fork-based parallelism (\code{mclapply}) on macOS
-#'     and Linux, and socket-cluster parallelism (\code{parLapply}) on
-#'     Windows.}
+#'     Values > 1 use fork-based parallelism (\code{mclapply}) where forking
+#'     is safe, and a socket cluster (\code{parLapply}) otherwise: on
+#'     Windows, inside RStudio, and in front ends such as Positron.}
 #' }
 #'
 #' @section Credits:

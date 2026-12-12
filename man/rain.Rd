@@ -57,11 +57,17 @@ select the method wich is used for the multiple testing correction for the
 different phases and periods and shapes tested}
 
 \item{num.cores}{integer: number of CPU cores to use for parallelising the
-per-series evaluation. The default value of \code{1L} runs sequentially and
-reproduces the original behaviour exactly. Values greater than 1 activate
-parallel execution: fork-based (\code{parallel::mclapply}) on macOS and
-Linux, and socket-cluster-based (\code{parallel::parLapply}) on Windows.
-Set to \code{parallel::detectCores()} to use all available cores.}
+Harding null-distribution precomputation and the per-series evaluation.
+The default value of \code{1L} runs sequentially and reproduces the
+original behaviour exactly. Values greater than 1 use fork-based
+parallelism (\code{parallel::mclapply}) where forking is safe, and a socket
+cluster of fresh R processes (\code{parallel::makeCluster}) otherwise:
+on Windows, inside RStudio, and in front ends that refuse to fork, such as
+Positron. Set \code{options(prain.parallel = "fork")} or
+\code{options(prain.parallel = "psock")} to choose the backend yourself.
+A socket cluster needs \pkg{prain} to be installed, since the workers load
+it from the library. Set to \code{parallel::detectCores()} to use all
+available cores.}
 
 \item{verbose}{status output}
 }

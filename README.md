@@ -36,10 +36,25 @@ greater than 1 activates parallel execution across two independent layers:
 
 ### Platform support
 
-| Platform | Precomputation | Evaluation loop |
-|----------|----------------|-----------------|
-| macOS / Linux | `parallel::mclapply` (fork-based) | `parallel::mclapply` |
-| Windows | sequential | `parallel::makeCluster` + `parLapply` |
+Both layers use the same backend, chosen once per `rain()` call:
+
+| Where | Backend |
+|-------|---------|
+| macOS / Linux, run from a terminal or `Rscript` | `parallel::mclapply` (fork-based) |
+| Windows | socket cluster (`parallel::makeCluster` + `parLapply`) |
+| Inside RStudio, Positron, or anywhere forking fails | socket cluster |
+
+Forking is the faster option, but it isn't safe in RStudio and Positron
+refuses it outright, so pRAIN switches to a socket cluster of fresh R
+processes there. At most one cluster is started per `rain()` call. Its
+workers load `prain` from your library, so the package must be installed
+(code loaded with `devtools::load_all()` is not seen by the workers).
+
+To choose the backend yourself:
+
+```r
+options(prain.parallel = "psock")  # or "fork"
+```
 
 The `parallel` package ships with base R meaning no additional dependencies are
 introduced.

@@ -62,6 +62,8 @@ generateCode <- function(sequence, extremas, cycl = FALSE) {
 #' @param periods numeric array list of periods to lookup.
 #' @param peaks borders of peak shape
 #' @param type numeric index of detection method
+#' @param num.cores integer number of cores (ignored if ctx is given)
+#' @param ctx parallel context from par_context(), or NULL
 #' @return data frame containing best mtching phase, period,
 #' paek-shape and pValue
 #'
@@ -78,8 +80,16 @@ umbrellaCirc <- function(
     adjp.method,
     measure.sequence,
     verbose = TRUE,
-    num.cores = 1L
+    num.cores = 1L,
+    ctx = NULL
 ) {
+    # parallel context (see parallel.R); rain() passes one in so that a
+    # socket cluster is shared across calls. Otherwise make (and stop) our own.
+    if (is.null(ctx)) {
+        ctx <- par_context(num.cores)
+        on.exit(par_stop(ctx), add = TRUE)
+    }
+
     # preparing lists
     if (is.null(measure.sequence)) {
         tp <- nrow(tSer) / nr.series
@@ -237,20 +247,12 @@ umbrellaCirc <- function(
             message(" (", length(unique_codes), " unique)")
         }
 
-        # compute harding distributions; parallelise on non-Windows via mclapply
-        if (num.cores > 1L && .Platform$OS.type != "windows") {
-            harding_results <- parallel::mclapply(
-                rep_idx,
-                function(i) {
-                    harding(trials, extremas[[i]])$pval
-                },
-                mc.cores = num.cores
-            )
-        } else {
-            harding_results <- lapply(rep_idx, function(i) {
-                harding(trials, extremas[[i]])$pval
-            })
-        }
+        # compute harding distributions (in parallel if num.cores > 1)
+        harding_results <- par_lapply(
+            ctx,
+            lapply(rep_idx, function(i) list(trials, extremas[[i]])),
+            harding_pval
+        )
         hardings <- harding_results
         code_to_pos <- setNames(seq_along(unique_codes), unique_codes)
         distris <- unname(code_to_pos[all_codes])
@@ -374,20 +376,12 @@ umbrellaCirc <- function(
             message(" (", length(unique_codes), " unique)")
         }
 
-        # compute harding distributions; parallelise on non-Windows via mclapply
-        if (num.cores > 1L && .Platform$OS.type != "windows") {
-            harding_results <- parallel::mclapply(
-                rep_idx,
-                function(i) {
-                    harding(sequences[[i]], extremas[[i]])$pval
-                },
-                mc.cores = num.cores
-            )
-        } else {
-            harding_results <- lapply(rep_idx, function(i) {
-                harding(sequences[[i]], extremas[[i]])$pval
-            })
-        }
+        # compute harding distributions (in parallel if num.cores > 1)
+        harding_results <- par_lapply(
+            ctx,
+            lapply(rep_idx, function(i) list(sequences[[i]], extremas[[i]])),
+            harding_pval
+        )
         hardings <- harding_results
         code_to_pos <- setNames(seq_along(unique_codes), unique_codes)
         distris <- unname(code_to_pos[all_codes])
@@ -496,20 +490,12 @@ umbrellaCirc <- function(
             message(" (", length(unique_codes), " unique)")
         }
 
-        # compute harding distributions; parallelise on non-Windows via mclapply
-        if (num.cores > 1L && .Platform$OS.type != "windows") {
-            harding_results <- parallel::mclapply(
-                rep_idx,
-                function(i) {
-                    harding(sequences[[i]], c(1 + relpeak[i]), cycl = TRUE)$pval
-                },
-                mc.cores = num.cores
-            )
-        } else {
-            harding_results <- lapply(rep_idx, function(i) {
-                harding(sequences[[i]], c(1 + relpeak[i]), cycl = TRUE)$pval
-            })
-        }
+        # compute harding distributions (in parallel if num.cores > 1)
+        harding_results <- par_lapply(
+            ctx,
+            lapply(rep_idx, function(i) list(sequences[[i]], c(1 + relpeak[i]), cycl = TRUE)),
+            harding_pval
+        )
         hardings <- harding_results
         code_to_pos <- setNames(seq_along(unique_codes), unique_codes)
         distris <- unname(code_to_pos[all_codes])
@@ -533,98 +519,23 @@ umbrellaCirc <- function(
     # adjust.p.method correction
     col.adjp.method <- ifelse(adjp.method == "TSBH", "TSBH_0.05", adjp.method)
 
-    if (num.cores > 1L) {
-        # parallel path: each series is independent — all objects below are
-        # read-only and are captured by the closure from the enclosing environment
-        process_one <- function(ind) {
-            col <- tSer[, ind]
-
-            # pairwise sign-comparison matrix for this series
-            testcomp <- sign(sapply(col, function(x) {
-                col - x
-            }))
-            testcomp[is.na(testcomp)] <- 0
-
-            # score against each precomputed comparison matrix
-            scores <- vapply(
-                seq_len(test.cases),
-                function(i) {
-                    resmat <- compmat[[i]] * testcomp
-                    sum(resmat[resmat > 0]) / 2
-                },
-                numeric(1)
-            )
-
-            # look up p-values from precomputed Harding distributions
-            pvals <- vapply(
-                seq_len(test.cases),
-                function(i) {
-                    p <- hardings[[distris[i]]][scores[i]]
-                    if (length(p) == 0L) 1 else p
-                },
-                numeric(1)
-            )
-            pvals[scores == 0] <- 1
-
-            if (min(pvals) == max(pvals)) {
-                return(list(
-                    pVal = 1,
-                    phase = peakpos[1],
-                    peak = relpeak[1],
-                    period = periodlist[1]
-                ))
-            }
-            adjusted <- suppressWarnings(mt.rawp2adjp(
-                pvals,
-                proc = adjp.method
-            ))
-            best <- adjusted$index[1]
-            pv <- adjusted$adjp[1, col.adjp.method]
-            if (is.na(pv)) {
-                pv <- 1
-            }
-            list(
-                pVal = pv,
-                phase = peakpos[best],
-                peak = relpeak[best],
-                period = periodlist[best]
-            )
-        }
-
-        if (.Platform$OS.type == "windows") {
-            # socket cluster for Windows (no fork support)
-            cl <- parallel::makeCluster(num.cores)
-            on.exit(parallel::stopCluster(cl), add = TRUE)
-            parallel::clusterExport(
-                cl,
-                varlist = c(
-                    "tSer",
-                    "compmat",
-                    "hardings",
-                    "distris",
-                    "test.cases",
-                    "adjp.method",
-                    "col.adjp.method",
-                    "peakpos",
-                    "relpeak",
-                    "periodlist"
-                ),
-                envir = environment()
-            )
-            parallel::clusterEvalQ(cl, library(multtest))
-            res_list <- parallel::parLapply(
-                cl,
-                seq_len(ncol(tSer)),
-                process_one
-            )
-        } else {
-            # fork-based parallelism on macOS / Linux
-            res_list <- parallel::mclapply(
-                seq_len(ncol(tSer)),
-                process_one,
-                mc.cores = num.cores
-            )
-        }
+    if (ctx$backend != "sequential") {
+        # parallel path: each series is independent. The evaluator carries
+        # only the read-only objects it needs; columns are sent as a list so
+        # each worker only receives its own share of the data.
+        evaluate_series <- make_series_evaluator(
+            compmat = compmat,
+            hardings = hardings,
+            distris = distris,
+            test.cases = test.cases,
+            adjp.method = adjp.method,
+            col.adjp.method = col.adjp.method,
+            peakpos = peakpos,
+            relpeak = relpeak,
+            periodlist = periodlist
+        )
+        cols <- lapply(seq_len(ncol(tSer)), function(j) tSer[, j])
+        res_list <- par_lapply(ctx, cols, evaluate_series)
 
         pVal <- vapply(res_list, `[[`, numeric(1), "pVal")
         phase <- vapply(res_list, `[[`, numeric(1), "phase")

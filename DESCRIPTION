@@ -1,8 +1,8 @@
 Package: prain
 Type: Package
 Title: Parallel Rhythmicity Analysis Incorporating Non-parametric Methods (pRAIN)
-Version: 1.0.2
-Date: 2026-06-15
+Version: 1.0.3
+Date: 2026-12-12
 Authors@R: c(
     person("Paul F.", "Thaben", role = "aut",
            email = "paul.thaben@charite.de"),
@@ -19,8 +19,8 @@ Description: A parallel-enabled fork of the RAIN package (Thaben & Westermark,
     less time on multi-core machines.
 License: GPL-2
 Depends: R (>= 3.5.0)
-Imports: gmp, multtest
-Suggests: lattice, parallel
+Imports: gmp, multtest, parallel
+Suggests: lattice
 URL: https://github.com/pascalnoser/prain
 BugReports: https://github.com/pascalnoser/prain/issues
 Encoding: UTF-8

@@ -1,3 +1,16 @@
+pRAIN 1.0.3 (2026-12-12)
+========================
+
+  * Parallel runs now work inside RStudio and Positron. Where forking is
+    unsafe or refused (Windows, RStudio, Positron), rain(num.cores > 1) uses
+    a socket cluster instead of mclapply, for both the Harding precomputation
+    and the per-series loop. Previously Positron raised "Can't fork the R
+    session", and Windows computed the Harding distributions sequentially.
+  * At most one socket cluster is started per rain() call, shared by all
+    steps (including the per-NA-pattern calls made with na.rm = TRUE).
+  * options(prain.parallel = "fork" / "psock") overrides the automatic choice.
+  * DESCRIPTION: parallel moved from Suggests to Imports.
+
 pRAIN 1.0.0 (2026-06-15)
 ========================
 
